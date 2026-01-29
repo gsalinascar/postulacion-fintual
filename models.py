@@ -46,3 +46,67 @@ class StockMarket:
 
     def get_stock(self, symbol: StockSymbol):
         return self._stocks[symbol]
+
+
+class Portfolio:
+    def __init__(self, initial_stock: dict[StockSymbol, float], market: StockMarket, base_allocation: dict[StockSymbol, float]):
+        self._stocks: dict[StockSymbol, float] = initial_stock
+        self._market: StockMarket = market
+        self._allocation: dict[StockSymbol, float] = base_allocation
+
+    def add_stock(self, symbol: StockSymbol, quantity: int) -> None:
+        '''
+        Adds a stock to the portfolio.
+        '''
+        self._stocks[symbol] = quantity
+
+    def _get_stock_current_value(self, symbol: StockSymbol) -> float:
+        return self._market.get_stock(symbol).current_price
+
+    def get_total_value(self) -> float:
+        '''
+        Calculates the total value of the portfolio.
+        '''
+        total_value = 0
+        for stock, quantity in self._stocks.items():
+            total_value += self._get_stock_current_value(stock) * quantity
+        return total_value
+
+    def _calulate_stock_adjustment(self, objective: float, current: float, stock: StockSymbol) -> float:
+        '''
+        Calculates how much of a stock should be bought/sold based on desired and current holdings.
+        '''
+        return (objective - current) / self._get_stock_current_value(stock)
+
+    def rebalance(self) -> dict[StockSymbol, dict[str, float]]:
+        '''
+        Calculates how much of a stock should be bought/sold to achieve the desired allocation.
+        Returns a dict with the actions required by stock
+        '''
+        actions: dict[StockSymbol, dict[str, float]] = {}
+
+        total_portfolio_value = self.get_total_value()
+        for stock, quantity in self._stocks.items():
+            holding_objective_value = total_portfolio_value * self._allocation[stock]
+            holding_current_value = self._get_stock_current_value(stock) * quantity
+
+            if holding_objective_value > holding_current_value:
+                actions[stock.name] = {
+                    "action": "buy",
+                    "quantity": self._calulate_stock_adjustment(holding_objective_value, holding_current_value, stock)
+                }
+            elif holding_objective_value < holding_current_value:
+                actions[stock.name] = {
+                    "action": "sell",
+                    "quantity": self._calulate_stock_adjustment(holding_current_value, holding_objective_value, stock)
+                }
+
+        return actions
+
+    def __str__(self) -> str:
+        output = "Portfolio composition:\n"
+        for stock, quantity in self._stocks.items():
+            output += f"\t{quantity} {stock.name} - ${self._get_stock_current_value(stock)} c/u\n"
+        output += f"\tTotal value: {self.get_total_value()}"
+        return output
+
