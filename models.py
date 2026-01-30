@@ -21,7 +21,7 @@ class Stock:
     @current_price.setter
     def current_price(self, value: float) -> None:
         if value < 0:
-            raise ValueError("El precio del stock no puede ser negativo")
+            raise ValueError("Stock price cannot be negative")
         self._current_price = value
 
     def __str__(self) -> str:
@@ -50,13 +50,31 @@ class StockMarket:
     def stocks(self) -> list[StockSymbol]:
         return list(self._stocks.keys())
 
-    def get_stock(self, symbol: StockSymbol):
-        return self._stocks[symbol]
+    def get_stock(self, symbol: StockSymbol) -> Stock:
+        '''
+        Gets an existing stock from the market.
+        '''
+        stock = self._stocks.get(symbol, None)
+        if stock is None:
+            raise KeyError(f"Stock {symbol.name} not found in market")
+        return stock
 
     def update_stock_price(self, symbol: StockSymbol, current_price: float) -> None:
-        self._stocks[symbol].current_price = current_price
+        '''
+        Updates the price of an existing stock in the market.
+        '''
+        stock = self.get_stock(symbol)
+        try:
+            stock.current_price = current_price
+        except KeyError as e:
+            raise e
 
     def add_stock(self, symbol: StockSymbol, current_price: float) -> None:
+        '''
+        Adds a new stock to the market based on the given symbol and price.
+        '''
+        if symbol in self._stocks.keys():
+            raise ValueError(f"Stock {symbol.name} already exists in market")
         self._stocks[symbol] = Stock(symbol, current_price)    
 
 
@@ -73,6 +91,9 @@ class Portfolio:
         self._stocks[symbol] = quantity
 
     def _get_stock_current_value(self, symbol: StockSymbol) -> float:
+        '''
+        Gets the current value of a stock in the portfolio.
+        '''
         return self._market.get_stock(symbol).current_price
 
     def get_total_value(self) -> float:
