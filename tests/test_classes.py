@@ -123,9 +123,24 @@ class TestPortfolio:
         with pytest.raises(KeyError, match="Stock AMZN not found in market"):
             portfolio.add_stock(StockSymbol.AMZN, 100)
 
+    def test_portfolio_remove_stock(self, portfolio: Portfolio):
+        portfolio.remove_stock(StockSymbol.AAPL, 10)
+        assert portfolio._stock_holdings[StockSymbol.AAPL] == 0
+
+    def test_portfolio_remove_stock_negative_quantity(self, portfolio: Portfolio):
+        with pytest.raises(ValueError, match="Quantity cannot be negative"):
+            portfolio.remove_stock(StockSymbol.AAPL, -1)
+
+    def test_portfolio_remove_stock_not_found(self, portfolio: Portfolio):
+        with pytest.raises(KeyError, match="Stock AMZN not found in portfolio"):
+            portfolio.remove_stock(StockSymbol.AMZN, 100)
+
+    def test_portfolio_remove_stock_not_enough(self, portfolio: Portfolio):
+        with pytest.raises(ValueError, match="Stock AAPL has only 10 units in portfolio"):
+            portfolio.remove_stock(StockSymbol.AAPL, 11)
+
     def test_portfolio_get_total_value(self, portfolio: Portfolio):
         assert portfolio.get_total_value() == 10 * 150 + 20 * 280 + 30 * 220
-
 
     def test_portfolio_rebalance(self, portfolio: Portfolio):
         assert portfolio.rebalance() == {
