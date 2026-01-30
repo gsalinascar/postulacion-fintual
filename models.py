@@ -86,9 +86,18 @@ class Portfolio:
 
     def add_stock(self, symbol: StockSymbol, quantity: int) -> None:
         '''
-        Adds a stock to the portfolio.
+        Adds a quantity of a stock to the portfolio. It has to be already in the market.
         '''
-        self._stock_holdings[symbol] = quantity
+        if symbol not in self._market.stocks:
+            raise KeyError(f"Stock {symbol.name} not found in market")
+
+        if quantity < 0:
+            raise ValueError("Quantity cannot be negative")
+
+        if symbol in self._stock_holdings.keys():
+            self._stock_holdings[symbol] += quantity
+        else:
+            self._stock_holdings[symbol] = quantity
 
     def _get_stock_current_value(self, symbol: StockSymbol) -> float:
         '''
