@@ -79,8 +79,8 @@ class StockMarket:
 
 
 class Portfolio:
-    def __init__(self, initial_stock: dict[StockSymbol, float], market: StockMarket, base_allocation: dict[StockSymbol, float]):
-        self._stocks: dict[StockSymbol, float] = initial_stock
+    def __init__(self, initial_stock_holding: dict[StockSymbol, float], market: StockMarket, base_allocation: dict[StockSymbol, float]):
+        self._stock_holdings: dict[StockSymbol, float] = initial_stock_holding
         self._market: StockMarket = market
         self._allocation: dict[StockSymbol, float] = base_allocation
 
@@ -88,7 +88,7 @@ class Portfolio:
         '''
         Adds a stock to the portfolio.
         '''
-        self._stocks[symbol] = quantity
+        self._stock_holdings[symbol] = quantity
 
     def _get_stock_current_value(self, symbol: StockSymbol) -> float:
         '''
@@ -101,7 +101,7 @@ class Portfolio:
         Calculates the total value of the portfolio.
         '''
         total_value = 0
-        for stock, quantity in self._stocks.items():
+        for stock, quantity in self._stock_holdings.items():
             total_value += self._get_stock_current_value(stock) * quantity
         return total_value
 
@@ -119,7 +119,7 @@ class Portfolio:
         actions: dict[StockSymbol, dict[str, float]] = {}
 
         total_portfolio_value = self.get_total_value()
-        for stock, quantity in self._stocks.items():
+        for stock, quantity in self._stock_holdings.items():
             holding_objective_value = total_portfolio_value * self._allocation[stock]
             holding_current_value = self._get_stock_current_value(stock) * quantity
 
@@ -138,7 +138,7 @@ class Portfolio:
 
     def __str__(self) -> str:
         output = "Portfolio composition:\n"
-        for stock, quantity in self._stocks.items():
+        for stock, quantity in self._stock_holdings.items():
             output += f"\t{quantity} {stock.name} - ${self._get_stock_current_value(stock)} c/u\n"
         output += f"\tTotal value: {self.get_total_value()}"
         return output
