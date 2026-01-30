@@ -99,6 +99,21 @@ class Portfolio:
         else:
             self._stock_holdings[symbol] = quantity
 
+    def remove_stock(self, symbol: StockSymbol, quantity: int) -> None:
+        '''
+        Removes a quantity of a stock from the portfolio. It has to be already in the portfolio.
+        '''
+        if symbol not in self._stock_holdings.keys():
+            raise KeyError(f"Stock {symbol.name} not found in portfolio")
+
+        if quantity < 0:
+            raise ValueError("Quantity cannot be negative")
+
+        if self._stock_holdings[symbol] < quantity:
+            raise ValueError(f"Stock {symbol.name} has only {self._stock_holdings[symbol]} units in portfolio")
+
+        self._stock_holdings[symbol] -= quantity
+
     def _get_stock_current_value(self, symbol: StockSymbol) -> float:
         '''
         Gets the current value of a stock in the portfolio.
